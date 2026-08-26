@@ -1,0 +1,64 @@
+// Tipos que espelham os DTOs expostos pela API (contrato /api/v1).
+
+export enum MembershipStatus {
+  Visitor = 0,
+  Pending = 1,
+  Active = 2,
+  Rejected = 3,
+}
+
+export enum MembershipRequestStatus {
+  Pending = 0,
+  Approved = 1,
+  Rejected = 2,
+}
+
+export interface AddressDto {
+  zipCode: string | null;
+  street: string | null;
+  number: string | null;
+  city: string | null;
+  state: string | null;
+}
+
+export interface UserDto {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  cpf: string | null;
+  address: AddressDto;
+  membershipStatus: MembershipStatus;
+  roles: string[];
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  accessTokenExpiresAtUtc: string;
+  refreshToken: string;
+  user: UserDto;
+  permissions: string[];
+}
+
+export interface MembershipRequestDto {
+  id: string;
+  userId: string;
+  userFullName: string;
+  userEmail: string;
+  status: MembershipRequestStatus;
+  message: string | null;
+  createdAtUtc: string;
+}
+
+/** Erro padronizado retornado pela API (ver ExceptionHandlingMiddleware do backend). */
+export class ApiError extends Error {
+  status: number;
+  errors?: Record<string, string[]>;
+
+  constructor(status: number, message: string, errors?: Record<string, string[]>) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.errors = errors;
+  }
+}

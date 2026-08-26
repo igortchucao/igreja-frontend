@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Igreja — Frontend (Next.js)
 
-## Getting Started
+Interface web do Sistema de Gestão para Igrejas. **Next.js 16 + React 19 + TypeScript + Tailwind CSS v4**.
 
-First, run the development server:
+> Repositório separado do backend (`igreja-backend`). Consome **exclusivamente** a API REST (`/api/v1/...`); não contém regra de negócio crítica (permissões, cálculos, RBAC ficam no backend). Isso permite que o profissional de UX ajuste layout/cores/componentes sem risco de quebrar regra de negócio.
+
+## Pré-requisitos
+
+- Node.js 20+
+- Backend rodando (ver `igreja-backend`), por padrão em `http://localhost:5054`
+
+## Setup local (poucos minutos)
 
 ```bash
+npm install
+cp .env.example .env.local   # ajuste NEXT_PUBLIC_API_URL se necessário
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App em `http://localhost:3000` com **Fast Refresh / HMR**: salvar um `.tsx`/`.css` atualiza a tela sozinho, preservando o estado sempre que possível.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Descrição |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | URL base da API (ex: `http://localhost:5054`) |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento (HMR) |
+| `npm run build` | Build de produção |
+| `npm run start` | Sobe o build de produção |
+| `npm run lint` | ESLint |
+| `npm run storybook` | Storybook em `http://localhost:6006` |
+| `npm run build-storybook` | Build estático do Storybook |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Storybook (para o profissional de UX)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Catálogo isolado do **design system** (`src/components/ui`): Button, Input, Card, Modal, Skeleton. Permite ajustar cor, espaçamento e tipografia de um componente **sem navegar pelo app inteiro**.
 
-## Deploy on Vercel
+```bash
+npm run storybook
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estrutura
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/                 Rotas (App Router)
+    login/ register/   Autenticação
+    membership/        "Quero ser membro" (solicitação)
+    profile/           Meu perfil (ver/editar)
+    admin/membership/  Fila de aprovação (Diretoria/Presidente)
+    layout.tsx providers.tsx
+  components/
+    ui/                Design system (+ stories do Storybook)
+    Header.tsx RequireAuth.tsx
+  lib/
+    api/               Client HTTP tipado, endpoints, tipos, tokens (única fonte de dados)
+    auth/              AuthContext (sessão), decode de permissões do JWT
+  app/globals.css      Design tokens via CSS variables (temáveis pelo backend na Fase 11)
+```
+
+## Design tokens e tema
+
+Cores, raio e tipografia são **CSS variables** em `globals.css`, mapeadas para utilitários Tailwind (`bg-primary`, `text-foreground`, `rounded-app`, …). Na Fase 11, o painel de design do Presidente poderá sobrescrever esses tokens via API, sem novo deploy.
+
+## Autenticação (Fase 1)
+
+Login/cadastro guardam access + refresh token (ver nota abaixo). O client (`lib/api/client.ts`) anexa o access token e, ao receber `401`, tenta **renovar automaticamente** via refresh token e repete a requisição. As permissões para guardas de UI são lidas das claims do JWT — a **validação real acontece no backend**.
+
+> **Nota de segurança:** nesta fase os tokens são guardados em `localStorage` (simplicidade + compatibilidade com WebView). A spec recomenda mover o refresh token para **cookie HttpOnly+Secure** ao endurecer produção — trocar em `lib/api/tokenStore.ts`.
+
+## Acessibilidade
+
+Componentes com labels associadas, `aria-invalid`/`aria-describedby` em campos, área de toque ≥ 44px em botões e foco visível — base para atingir contraste AA (WCAG) nas próximas fases.
+
+## Deploy / Preview (fora do escopo local)
+
+Recomendado **Vercel** (integração nativa com Next.js): cada branch/PR gera uma URL de preview apontando para a API de homologação. Ambiente de staging fixo acompanha a branch `develop`. Ver `igreja-backend` para a API.
+
+## Branches
+
+`main` (produção) · `develop` (integração) · `feature/*` (por funcionalidade).

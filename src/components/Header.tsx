@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { Button } from "@/components/ui/Button";
+
+export function Header() {
+  const { status, user, hasPermission, logout } = useAuth();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await logout();
+    router.push("/login");
+  }
+
+  return (
+    <header className="border-b border-border bg-surface">
+      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <Link href="/" className="text-lg font-bold text-primary">
+          Minha Igreja
+        </Link>
+
+        <nav className="flex items-center gap-2">
+          {status === "authenticated" ? (
+            <>
+              {hasPermission("membership.approve") && (
+                <Link href="/admin/membership" className="text-sm text-foreground hover:underline">
+                  Aprovações
+                </Link>
+              )}
+              <Link href="/profile" className="text-sm text-foreground hover:underline">
+                {user?.fullName?.split(" ")[0] ?? "Perfil"}
+              </Link>
+              <Button size="sm" variant="secondary" onClick={handleLogout}>
+                Sair
+              </Button>
+            </>
+          ) : status === "unauthenticated" ? (
+            <>
+              <Link href="/login" className="text-sm text-foreground hover:underline">
+                Entrar
+              </Link>
+              <Link href="/register">
+                <Button size="sm">Cadastrar</Button>
+              </Link>
+            </>
+          ) : null}
+        </nav>
+      </div>
+    </header>
+  );
+}
