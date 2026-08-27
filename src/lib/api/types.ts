@@ -62,6 +62,16 @@ export interface NewsDto {
   createdAtUtc: string;
 }
 
+export interface BibleSchoolRoomDto {
+  id: string;
+  name: string;
+  ageGroup: string | null;
+  teacher: string | null;
+  schedule: string | null;
+  location: string | null;
+  displayOrder: number;
+}
+
 export interface FeedItemDto {
   type: string;
   id: string;

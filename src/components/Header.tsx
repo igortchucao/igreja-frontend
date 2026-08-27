@@ -22,8 +22,16 @@ export function Header() {
         </Link>
 
         <nav className="flex items-center gap-2">
+          <Link href="/bible-school" className="text-sm text-foreground hover:underline">
+            Escola Bíblica
+          </Link>
           {status === "authenticated" ? (
             <>
+              {hasPermission("bibleschool.manage") && (
+                <Link href="/admin/bible-school" className="text-sm text-foreground hover:underline">
+                  Salas
+                </Link>
+              )}
               {hasPermission("news.manage") && (
                 <Link href="/admin/news" className="text-sm text-foreground hover:underline">
                   Notícias

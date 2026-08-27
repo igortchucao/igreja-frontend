@@ -6,6 +6,7 @@ import type {
   AddressDto,
   FeedDto,
   NewsDto,
+  BibleSchoolRoomDto,
 } from "./types";
 
 export const authApi = {
@@ -67,6 +68,24 @@ export const newsApi = {
   update: (id: string, input: NewsInput) =>
     apiFetch<NewsDto>(`/api/v1/news/${id}`, { method: "PUT", body: input }),
   remove: (id: string) => apiFetch<void>(`/api/v1/news/${id}`, { method: "DELETE" }),
+};
+
+export interface BibleSchoolRoomInput {
+  name: string;
+  ageGroup?: string | null;
+  teacher?: string | null;
+  schedule?: string | null;
+  location?: string | null;
+  displayOrder: number;
+}
+
+export const bibleSchoolApi = {
+  list: () => apiFetch<BibleSchoolRoomDto[]>("/api/v1/bible-school", { auth: false }),
+  create: (input: BibleSchoolRoomInput) =>
+    apiFetch<BibleSchoolRoomDto>("/api/v1/bible-school", { method: "POST", body: input }),
+  update: (id: string, input: BibleSchoolRoomInput) =>
+    apiFetch<BibleSchoolRoomDto>(`/api/v1/bible-school/${id}`, { method: "PUT", body: input }),
+  remove: (id: string) => apiFetch<void>(`/api/v1/bible-school/${id}`, { method: "DELETE" }),
 };
 
 export const membershipApi = {
