@@ -1,5 +1,12 @@
 import { apiFetch } from "./client";
-import type { AuthResponse, MembershipRequestDto, UserDto, AddressDto } from "./types";
+import type {
+  AuthResponse,
+  MembershipRequestDto,
+  UserDto,
+  AddressDto,
+  FeedDto,
+  NewsDto,
+} from "./types";
 
 export const authApi = {
   register: (fullName: string, email: string, password: string) =>
@@ -37,6 +44,29 @@ export const usersApi = {
     apiFetch<UserDto>("/api/v1/users/me", { method: "PUT", body: input }),
   changeRole: (userId: string, roleName: string) =>
     apiFetch<UserDto>(`/api/v1/users/${userId}/role`, { method: "PUT", body: { roleName } }),
+};
+
+export const feedApi = {
+  // auth padrão: envia o token se houver (membros veem conteúdo exclusivo); funciona anônimo também.
+  get: () => apiFetch<FeedDto>("/api/v1/feed"),
+};
+
+export interface NewsInput {
+  title: string;
+  summary?: string | null;
+  body: string;
+  imageUrl?: string | null;
+  membersOnly: boolean;
+  publish: boolean;
+}
+
+export const newsApi = {
+  getById: (id: string) => apiFetch<NewsDto>(`/api/v1/news/${id}`),
+  listAll: () => apiFetch<NewsDto[]>("/api/v1/news"),
+  create: (input: NewsInput) => apiFetch<NewsDto>("/api/v1/news", { method: "POST", body: input }),
+  update: (id: string, input: NewsInput) =>
+    apiFetch<NewsDto>(`/api/v1/news/${id}`, { method: "PUT", body: input }),
+  remove: (id: string) => apiFetch<void>(`/api/v1/news/${id}`, { method: "DELETE" }),
 };
 
 export const membershipApi = {

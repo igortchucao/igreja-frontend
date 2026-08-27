@@ -24,6 +24,11 @@ export function Header() {
         <nav className="flex items-center gap-2">
           {status === "authenticated" ? (
             <>
+              {hasPermission("news.manage") && (
+                <Link href="/admin/news" className="text-sm text-foreground hover:underline">
+                  Notícias
+                </Link>
+              )}
               {hasPermission("membership.approve") && (
                 <Link href="/admin/membership" className="text-sm text-foreground hover:underline">
                   Aprovações

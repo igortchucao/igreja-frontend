@@ -50,6 +50,38 @@ export interface MembershipRequestDto {
   createdAtUtc: string;
 }
 
+export interface NewsDto {
+  id: string;
+  title: string;
+  summary: string | null;
+  body: string;
+  imageUrl: string | null;
+  membersOnly: boolean;
+  isPublished: boolean;
+  publishedAtUtc: string | null;
+  createdAtUtc: string;
+}
+
+export interface FeedItemDto {
+  type: string;
+  id: string;
+  title: string;
+  summary: string | null;
+  imageUrl: string | null;
+  membersOnly: boolean;
+  dateUtc: string | null;
+}
+
+export interface FeedSectionDto {
+  key: string;
+  title: string;
+  items: FeedItemDto[];
+}
+
+export interface FeedDto {
+  sections: FeedSectionDto[];
+}
+
 /** Erro padronizado retornado pela API (ver ExceptionHandlingMiddleware do backend). */
 export class ApiError extends Error {
   status: number;
