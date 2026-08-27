@@ -25,11 +25,19 @@ export function Header() {
           <Link href="/bible-school" className="text-sm text-foreground hover:underline">
             Escola Bíblica
           </Link>
+          <Link href="/ministries" className="text-sm text-foreground hover:underline">
+            Ministérios
+          </Link>
           {status === "authenticated" ? (
             <>
               {hasPermission("bibleschool.manage") && (
                 <Link href="/admin/bible-school" className="text-sm text-foreground hover:underline">
                   Salas
+                </Link>
+              )}
+              {hasPermission("ministries.manage") && (
+                <Link href="/admin/ministries" className="text-sm text-foreground hover:underline">
+                  Gerir Min.
                 </Link>
               )}
               {hasPermission("news.manage") && (

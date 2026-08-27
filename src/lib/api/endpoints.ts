@@ -7,6 +7,7 @@ import type {
   FeedDto,
   NewsDto,
   BibleSchoolRoomDto,
+  MinistryDto,
 } from "./types";
 
 export const authApi = {
@@ -86,6 +87,25 @@ export const bibleSchoolApi = {
   update: (id: string, input: BibleSchoolRoomInput) =>
     apiFetch<BibleSchoolRoomDto>(`/api/v1/bible-school/${id}`, { method: "PUT", body: input }),
   remove: (id: string) => apiFetch<void>(`/api/v1/bible-school/${id}`, { method: "DELETE" }),
+};
+
+export interface MinistryInput {
+  name: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  leaders?: string | null;
+  viceLeaders?: string | null;
+}
+
+export const ministriesApi = {
+  list: () => apiFetch<MinistryDto[]>("/api/v1/ministries"),
+  create: (input: MinistryInput) =>
+    apiFetch<MinistryDto>("/api/v1/ministries", { method: "POST", body: input }),
+  update: (id: string, input: MinistryInput) =>
+    apiFetch<MinistryDto>(`/api/v1/ministries/${id}`, { method: "PUT", body: input }),
+  remove: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}`, { method: "DELETE" }),
+  subscribe: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}/subscribe`, { method: "POST" }),
+  unsubscribe: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}/subscribe`, { method: "DELETE" }),
 };
 
 export const membershipApi = {

@@ -72,6 +72,17 @@ export interface BibleSchoolRoomDto {
   displayOrder: number;
 }
 
+export interface MinistryDto {
+  id: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  leaders: string | null;
+  viceLeaders: string | null;
+  memberCount: number;
+  isSubscribed: boolean;
+}
+
 export interface FeedItemDto {
   type: string;
   id: string;
