@@ -8,6 +8,12 @@ import type {
   NewsDto,
   BibleSchoolRoomDto,
   MinistryDto,
+  EventListItemDto,
+  EventDetailDto,
+  EventFieldOptionDto,
+  MyRegistrationDto,
+  EventRegistrationDto,
+  RegistrationValueDto,
 } from "./types";
 
 export const authApi = {
@@ -106,6 +112,43 @@ export const ministriesApi = {
   remove: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}`, { method: "DELETE" }),
   subscribe: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}/subscribe`, { method: "POST" }),
   unsubscribe: (id: string) => apiFetch<void>(`/api/v1/ministries/${id}/subscribe`, { method: "DELETE" }),
+};
+
+export interface EventFormFieldInput {
+  fieldKey: string;
+  label?: string | null;
+  required: boolean;
+  displayOrder: number;
+}
+
+export interface EventInput {
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  startsAtUtc: string;
+  endsAtUtc?: string | null;
+  imageUrl?: string | null;
+  capacity?: number | null;
+  isPaid: boolean;
+  price?: number | null;
+  publish: boolean;
+  formFields: EventFormFieldInput[];
+}
+
+export const eventsApi = {
+  list: () => apiFetch<EventListItemDto[]>("/api/v1/events", { auth: false }),
+  getById: (id: string) => apiFetch<EventDetailDto>(`/api/v1/events/${id}`),
+  fieldCatalog: () => apiFetch<EventFieldOptionDto[]>("/api/v1/events/field-catalog"),
+  managed: () => apiFetch<EventListItemDto[]>("/api/v1/events/managed"),
+  create: (input: EventInput) => apiFetch<EventDetailDto>("/api/v1/events", { method: "POST", body: input }),
+  update: (id: string, input: EventInput) =>
+    apiFetch<EventDetailDto>(`/api/v1/events/${id}`, { method: "PUT", body: input }),
+  remove: (id: string) => apiFetch<void>(`/api/v1/events/${id}`, { method: "DELETE" }),
+  register: (id: string, values: RegistrationValueDto[]) =>
+    apiFetch<MyRegistrationDto>(`/api/v1/events/${id}/register`, { method: "POST", body: { values } }),
+  cancelRegistration: (id: string) => apiFetch<void>(`/api/v1/events/${id}/register`, { method: "DELETE" }),
+  myRegistrations: () => apiFetch<MyRegistrationDto[]>("/api/v1/events/registrations/mine"),
+  registrations: (id: string) => apiFetch<EventRegistrationDto[]>(`/api/v1/events/${id}/registrations`),
 };
 
 export const membershipApi = {

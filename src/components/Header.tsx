@@ -28,8 +28,21 @@ export function Header() {
           <Link href="/ministries" className="text-sm text-foreground hover:underline">
             Ministérios
           </Link>
+          <Link href="/events" className="text-sm text-foreground hover:underline">
+            Eventos
+          </Link>
           {status === "authenticated" ? (
             <>
+              {hasPermission("events.subscribe") && (
+                <Link href="/my-registrations" className="text-sm text-foreground hover:underline">
+                  Minhas Inscrições
+                </Link>
+              )}
+              {hasPermission("events.manage.own") && (
+                <Link href="/admin/events" className="text-sm text-foreground hover:underline">
+                  Gerir Eventos
+                </Link>
+              )}
               {hasPermission("bibleschool.manage") && (
                 <Link href="/admin/bible-school" className="text-sm text-foreground hover:underline">
                   Salas

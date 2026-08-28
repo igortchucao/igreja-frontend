@@ -72,6 +72,79 @@ export interface BibleSchoolRoomDto {
   displayOrder: number;
 }
 
+export enum EventRegistrationStatus {
+  PendingPayment = 0,
+  Confirmed = 1,
+  Cancelled = 2,
+  CheckedIn = 3,
+}
+
+export interface EventFormFieldDto {
+  fieldKey: string;
+  label: string;
+  required: boolean;
+  displayOrder: number;
+}
+
+export interface EventListItemDto {
+  id: string;
+  title: string;
+  location: string | null;
+  startsAtUtc: string;
+  imageUrl: string | null;
+  isPaid: boolean;
+  price: number | null;
+  capacity: number | null;
+  registeredCount: number;
+  isPublished: boolean;
+}
+
+export interface EventDetailDto {
+  id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  startsAtUtc: string;
+  endsAtUtc: string | null;
+  imageUrl: string | null;
+  isPaid: boolean;
+  price: number | null;
+  capacity: number | null;
+  registeredCount: number;
+  isPublished: boolean;
+  organizerId: string;
+  formFields: EventFormFieldDto[];
+}
+
+export interface EventFieldOptionDto {
+  key: string;
+  defaultLabel: string;
+  type: string;
+  options: string[] | null;
+}
+
+export interface MyRegistrationDto {
+  registrationId: string;
+  eventId: string;
+  eventTitle: string;
+  eventStartsAtUtc: string;
+  eventLocation: string | null;
+  status: EventRegistrationStatus;
+}
+
+export interface RegistrationValueDto {
+  fieldKey: string;
+  value: string | null;
+}
+
+export interface EventRegistrationDto {
+  registrationId: string;
+  userId: string;
+  status: EventRegistrationStatus;
+  createdAtUtc: string;
+  values: RegistrationValueDto[];
+}
+
 export interface MinistryDto {
   id: string;
   name: string;
