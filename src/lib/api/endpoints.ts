@@ -14,6 +14,8 @@ import type {
   MyRegistrationDto,
   EventRegistrationDto,
   RegistrationValueDto,
+  CheckInTokenDto,
+  CheckInResultDto,
 } from "./types";
 
 export const authApi = {
@@ -149,6 +151,9 @@ export const eventsApi = {
   cancelRegistration: (id: string) => apiFetch<void>(`/api/v1/events/${id}/register`, { method: "DELETE" }),
   myRegistrations: () => apiFetch<MyRegistrationDto[]>("/api/v1/events/registrations/mine"),
   registrations: (id: string) => apiFetch<EventRegistrationDto[]>(`/api/v1/events/${id}/registrations`),
+  myCheckInToken: (id: string) => apiFetch<CheckInTokenDto>(`/api/v1/events/${id}/my-checkin-token`),
+  checkIn: (token: string) => apiFetch<CheckInResultDto>("/api/v1/events/checkin", { method: "POST", body: { token } }),
+  registrationsCsvPath: (id: string) => `/api/v1/events/${id}/registrations/export`,
 };
 
 export const membershipApi = {

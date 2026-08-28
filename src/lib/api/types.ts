@@ -132,6 +132,18 @@ export interface MyRegistrationDto {
   status: EventRegistrationStatus;
 }
 
+export interface CheckInTokenDto {
+  token: string;
+  expiresAtUtc: string;
+}
+
+export interface CheckInResultDto {
+  registrationId: string;
+  eventTitle: string;
+  participantName: string | null;
+  alreadyCheckedIn: boolean;
+}
+
 export interface RegistrationValueDto {
   fieldKey: string;
   value: string | null;

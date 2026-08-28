@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { RequireAuth } from "@/components/RequireAuth";
+import { downloadAuthenticated } from "@/lib/api/download";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -249,7 +251,21 @@ function EventsAdmin() {
                   {e.capacity != null && ` de ${e.capacity}`}
                 </p>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                <Link href={`/admin/events/${e.id}/checkin`}>
+                  <Button size="sm" variant="secondary">Check-in</Button>
+                </Link>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    downloadAuthenticated(eventsApi.registrationsCsvPath(e.id), `inscritos-${e.id}.csv`).catch((err) =>
+                      toast.error(errorMessage(err))
+                    )
+                  }
+                >
+                  CSV
+                </Button>
                 <Button size="sm" variant="secondary" onClick={() => setEditing({ id: e.id })}>Editar</Button>
                 <Button size="sm" variant="danger" onClick={() => remove(e.id)}>Excluir</Button>
               </div>

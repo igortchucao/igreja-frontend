@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardTitle, CardDescription } from "@/components/ui/Card";
 import { CardSkeleton } from "@/components/ui/Skeleton";
+import { CheckInQr } from "@/components/feed/CheckInQr";
 
 function FieldInput({
   field,
@@ -151,7 +152,8 @@ export default function EventDetailPage() {
           {registered ? (
             <>
               <CardDescription className="mt-1">Você já está inscrito neste evento.</CardDescription>
-              <div className="mt-4">
+              <div className="mt-4 flex flex-col items-center gap-4">
+                <CheckInQr eventId={ev.id} />
                 <Button variant="danger" loading={submitting} onClick={cancel}>
                   Cancelar inscrição
                 </Button>
