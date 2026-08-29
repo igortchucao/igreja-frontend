@@ -132,6 +132,29 @@ export interface MyRegistrationDto {
   status: EventRegistrationStatus;
 }
 
+export enum PaymentMethod {
+  Pix = 0,
+  Card = 1,
+}
+
+export enum PaymentStatus {
+  Pending = 0,
+  Paid = 1,
+  Failed = 2,
+  Expired = 3,
+}
+
+export interface PaymentDto {
+  paymentId: string;
+  registrationId: string;
+  amount: number;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  pixCopyPaste: string | null;
+  expiresAtUtc: string | null;
+  paidAtUtc: string | null;
+}
+
 export interface CheckInTokenDto {
   token: string;
   expiresAtUtc: string;

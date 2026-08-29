@@ -6,13 +6,15 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { eventsApi } from "@/lib/api/endpoints";
 import { errorMessage } from "@/lib/api/errorMessage";
 import { formatDateTime } from "@/lib/format";
-import type { EventDetailDto, EventFormFieldDto } from "@/lib/api/types";
+import { EventRegistrationStatus, type EventDetailDto, type EventFormFieldDto, type MyRegistrationDto } from "@/lib/api/types";
+import { formatMoney } from "@/lib/format";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardTitle, CardDescription } from "@/components/ui/Card";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { CheckInQr } from "@/components/feed/CheckInQr";
+import { EventPayment } from "@/components/feed/EventPayment";
 
 function FieldInput({
   field,
@@ -59,7 +61,7 @@ export default function EventDetailPage() {
 
   const [ev, setEv] = useState<EventDetailDto | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [registered, setRegistered] = useState(false);
+  const [myReg, setMyReg] = useState<MyRegistrationDto | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,7 +72,7 @@ export default function EventDetailPage() {
       setEv(detail);
       if (canSubscribe) {
         const mine = await eventsApi.myRegistrations();
-        setRegistered(mine.some((r) => r.eventId === id));
+        setMyReg(mine.find((r) => r.eventId === id) ?? null);
       }
     } catch (err) {
       setError(errorMessage(err));
@@ -90,8 +92,7 @@ export default function EventDetailPage() {
     try {
       const payload = ev.formFields.map((f) => ({ fieldKey: f.fieldKey, value: values[f.fieldKey] ?? "" }));
       await eventsApi.register(ev.id, payload);
-      toast.success("Inscrição confirmada!");
-      setRegistered(true);
+      toast.success(ev.isPaid ? "Inscrição criada. Falta o pagamento." : "Inscrição confirmada!");
       load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -106,7 +107,7 @@ export default function EventDetailPage() {
     try {
       await eventsApi.cancelRegistration(ev.id);
       toast.success("Inscrição cancelada.");
-      setRegistered(false);
+      setMyReg(null);
       load();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -140,6 +141,11 @@ export default function EventDetailPage() {
         <CardTitle className="mt-1">{ev.title}</CardTitle>
         {ev.location && <CardDescription className="mt-1">📍 {ev.location}</CardDescription>}
         {ev.description && <p className="mt-3 whitespace-pre-line text-sm text-foreground">{ev.description}</p>}
+        {ev.isPaid && ev.price != null && (
+          <p className="mt-3 inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            {formatMoney(ev.price)}
+          </p>
+        )}
         <p className="mt-3 text-sm text-muted">
           {ev.registeredCount} inscrito{ev.registeredCount === 1 ? "" : "s"}
           {ev.capacity != null && ` de ${ev.capacity} vagas`}
@@ -149,7 +155,21 @@ export default function EventDetailPage() {
       {canSubscribe && (
         <Card>
           <CardTitle>Inscrição</CardTitle>
-          {registered ? (
+          {myReg && myReg.status === EventRegistrationStatus.PendingPayment ? (
+            <>
+              <CardDescription className="mt-1">
+                Sua inscrição está reservada. Conclua o pagamento para confirmá-la.
+              </CardDescription>
+              <div className="mt-4">
+                <EventPayment registrationId={myReg.registrationId} onPaid={load} />
+              </div>
+              <div className="mt-4">
+                <Button variant="danger" loading={submitting} onClick={cancel}>
+                  Cancelar inscrição
+                </Button>
+              </div>
+            </>
+          ) : myReg ? (
             <>
               <CardDescription className="mt-1">Você já está inscrito neste evento.</CardDescription>
               <div className="mt-4 flex flex-col items-center gap-4">

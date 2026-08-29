@@ -33,6 +33,8 @@ function EventEditor({ editingId, onSaved, onCancel }: { editingId: string | nul
     startsAt: "",
     endsAt: "",
     capacity: "",
+    isPaid: false,
+    price: "",
     publish: true,
   });
 
@@ -58,6 +60,8 @@ function EventEditor({ editingId, onSaved, onCancel }: { editingId: string | nul
         startsAt: toDateTimeLocal(detail.startsAtUtc),
         endsAt: detail.endsAtUtc ? toDateTimeLocal(detail.endsAtUtc) : "",
         capacity: detail.capacity != null ? String(detail.capacity) : "",
+        isPaid: detail.isPaid,
+        price: detail.price != null ? String(detail.price) : "",
         publish: detail.isPublished,
       });
     }
@@ -80,8 +84,8 @@ function EventEditor({ editingId, onSaved, onCancel }: { editingId: string | nul
         startsAtUtc: new Date(form.startsAt).toISOString(),
         endsAtUtc: form.endsAt ? new Date(form.endsAt).toISOString() : null,
         capacity: form.capacity ? Number(form.capacity) : null,
-        isPaid: false,
-        price: null,
+        isPaid: form.isPaid,
+        price: form.isPaid && form.price ? Number(form.price) : null,
         publish: form.publish,
         formFields: fields
           .filter((f) => f.included)
@@ -121,6 +125,30 @@ function EventEditor({ editingId, onSaved, onCancel }: { editingId: string | nul
           <Input label="Término (opcional)" type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
         </div>
         <Input label="Capacidade (opcional)" type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
+
+        <div className="rounded-app border border-border p-4">
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={form.isPaid}
+              onChange={(e) => setForm({ ...form, isPaid: e.target.checked })}
+            />
+            Evento pago
+          </label>
+          {form.isPaid && (
+            <div className="mt-3">
+              <Input
+                label="Preço (R$)"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="rounded-app border border-border p-4">
           <p className="text-sm font-medium text-foreground">Campos do formulário de inscrição</p>

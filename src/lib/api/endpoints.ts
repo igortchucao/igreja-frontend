@@ -1,5 +1,7 @@
 import { apiFetch } from "./client";
+import { PaymentMethod } from "./types";
 import type {
+  PaymentDto,
   AuthResponse,
   MembershipRequestDto,
   UserDto,
@@ -154,6 +156,15 @@ export const eventsApi = {
   myCheckInToken: (id: string) => apiFetch<CheckInTokenDto>(`/api/v1/events/${id}/my-checkin-token`),
   checkIn: (token: string) => apiFetch<CheckInResultDto>("/api/v1/events/checkin", { method: "POST", body: { token } }),
   registrationsCsvPath: (id: string) => `/api/v1/events/${id}/registrations/export`,
+  startPayment: (registrationId: string, method: PaymentMethod) =>
+    apiFetch<PaymentDto>(`/api/v1/events/registrations/${registrationId}/payment`, {
+      method: "POST",
+      body: { method },
+    }),
+  getPayment: (registrationId: string) =>
+    apiFetch<PaymentDto>(`/api/v1/events/registrations/${registrationId}/payment`),
+  confirmPayment: (paymentId: string) =>
+    apiFetch<PaymentDto>(`/api/v1/events/payments/${paymentId}/confirm`, { method: "POST" }),
 };
 
 export const membershipApi = {

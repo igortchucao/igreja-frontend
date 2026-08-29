@@ -14,6 +14,11 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR");
 }
 
+/** Formata um valor em reais (BRL). */
+export function formatMoney(value: number): string {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
 /** Converte uma data ISO para o formato aceito por <input type="datetime-local">. */
 export function toDateTimeLocal(iso: string): string {
   const d = new Date(iso);
