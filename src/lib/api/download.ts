@@ -1,5 +1,6 @@
 import { tokenStore } from "./tokenStore";
 
+// Fallback de dev: usado apenas quando NEXT_PUBLIC_API_URL não está definida (ex.: sem .env.local).
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5054";
 
 /**
