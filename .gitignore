@@ -24,6 +24,10 @@
 .DS_Store
 *.pem
 
+# Visual Studio (pasta de projeto de pasta, criada localmente)
+.vs/
+**/.vs/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
