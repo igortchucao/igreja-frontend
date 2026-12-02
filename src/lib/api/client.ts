@@ -23,15 +23,11 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, title, errors);
 }
 
-/** Tenta renovar o access token usando o refresh token. Retorna true se renovou. */
+/** Renova o access token usando o refresh token do cookie HttpOnly. Retorna true se renovou. */
 async function tryRefresh(): Promise<boolean> {
-  const refreshToken = tokenStore.getRefreshToken();
-  if (!refreshToken) return false;
-
   const res = await fetch(`${BASE_URL}/api/v1/auth/refresh`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
+    credentials: "include", // envia o cookie HttpOnly do refresh token
   });
 
   if (!res.ok) {
@@ -40,7 +36,7 @@ async function tryRefresh(): Promise<boolean> {
   }
 
   const data = await res.json();
-  tokenStore.set(data.accessToken, data.refreshToken);
+  tokenStore.set(data.accessToken);
   return true;
 }
 
@@ -58,6 +54,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
+    credentials: "include", // recebe/envia o cookie HttpOnly do refresh token
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
