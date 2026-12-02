@@ -161,10 +161,12 @@ export function EventPayment({ registrationId, onPaid }: { registrationId: strin
         Aguardando pagamento…
       </div>
 
-      {/* DEV: substitui o webhook do provedor real. */}
-      <Button variant="secondary" loading={confirming} onClick={confirm} className="self-start">
-        Já paguei (simular)
-      </Button>
+      {/* DEV: substitui o webhook do provedor real. Oculto em builds de produção. */}
+      {process.env.NODE_ENV !== "production" && (
+        <Button variant="secondary" loading={confirming} onClick={confirm} className="self-start">
+          Já paguei (simular)
+        </Button>
+      )}
     </div>
   );
 }
