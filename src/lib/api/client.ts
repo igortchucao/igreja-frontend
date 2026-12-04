@@ -1,5 +1,6 @@
 import { ApiError } from "./types";
 import { tokenStore } from "./tokenStore";
+import { resolveMock } from "./mocks/resolver";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5054";
 
@@ -51,12 +52,20 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     if (token) headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    credentials: "include", // recebe/envia o cookie HttpOnly do refresh token
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      credentials: "include", // recebe/envia o cookie HttpOnly do refresh token
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // Backend fora do ar: automaticamente usa os dados de teste do repo (src/lib/api/mocks).
+    // Só cai aqui em falha de REDE (backend não respondeu). Erros HTTP (4xx/5xx) de um
+    // backend no ar seguem normalmente, sem mascarar com mock.
+    return resolveMock<T>(method.toUpperCase(), path, body);
+  }
 
   // Access token expirado: tenta refresh uma vez e repete a requisição.
   if (res.status === 401 && auth && retryOnUnauthorized) {
