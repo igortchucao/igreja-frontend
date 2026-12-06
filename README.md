@@ -7,7 +7,9 @@ Interface web do Sistema de Gestão para Igrejas. **Next.js 16 + React 19 + Type
 ## Pré-requisitos
 
 - Node.js 20+
-- Backend rodando (ver `igreja-backend`), por padrão em `http://localhost:5054`
+- Backend (ver `igreja-backend`), por padrão em `http://localhost:5054` — **opcional**:
+  se o backend não estiver no ar, o front usa sozinho dados de teste do próprio repo.
+  Veja [`src/lib/api/mocks/README.md`](src/lib/api/mocks/README.md) (ideal para ajuste de visual/UX).
 
 ## Setup local (poucos minutos)
 

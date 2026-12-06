@@ -1,5 +1,6 @@
 import { ApiError } from "./types";
 import { tokenStore } from "./tokenStore";
+import { resolveMock } from "./mocks/resolver";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5054";
 
@@ -23,15 +24,11 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, title, errors);
 }
 
-/** Tenta renovar o access token usando o refresh token. Retorna true se renovou. */
+/** Renova o access token usando o refresh token do cookie HttpOnly. Retorna true se renovou. */
 async function tryRefresh(): Promise<boolean> {
-  const refreshToken = tokenStore.getRefreshToken();
-  if (!refreshToken) return false;
-
   const res = await fetch(`${BASE_URL}/api/v1/auth/refresh`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
+    credentials: "include", // envia o cookie HttpOnly do refresh token
   });
 
   if (!res.ok) {
@@ -40,7 +37,7 @@ async function tryRefresh(): Promise<boolean> {
   }
 
   const data = await res.json();
-  tokenStore.set(data.accessToken, data.refreshToken);
+  tokenStore.set(data.accessToken);
   return true;
 }
 
@@ -55,11 +52,20 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     if (token) headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      credentials: "include", // recebe/envia o cookie HttpOnly do refresh token
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // Backend fora do ar: automaticamente usa os dados de teste do repo (src/lib/api/mocks).
+    // Só cai aqui em falha de REDE (backend não respondeu). Erros HTTP (4xx/5xx) de um
+    // backend no ar seguem normalmente, sem mascarar com mock.
+    return resolveMock<T>(method.toUpperCase(), path, body);
+  }
 
   // Access token expirado: tenta refresh uma vez e repete a requisição.
   if (res.status === 401 && auth && retryOnUnauthorized) {

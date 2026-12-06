@@ -35,7 +35,6 @@ export interface UserDto {
 export interface AuthResponse {
   accessToken: string;
   accessTokenExpiresAtUtc: string;
-  refreshToken: string;
   user: UserDto;
   permissions: string[];
 }

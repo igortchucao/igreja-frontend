@@ -35,11 +35,18 @@ export const authApi = {
       body: { email, password },
     }),
 
-  logout: (refreshToken: string) =>
+  // Refresh e logout usam o cookie HttpOnly (enviado por credentials:"include"); sem corpo.
+  refresh: () =>
+    apiFetch<AuthResponse>("/api/v1/auth/refresh", {
+      method: "POST",
+      auth: false,
+      retryOnUnauthorized: false, // sem cookie válido = 401 definitivo (não recorrer)
+    }),
+
+  logout: () =>
     apiFetch<void>("/api/v1/auth/logout", {
       method: "POST",
       auth: false,
-      body: { refreshToken },
     }),
 };
 

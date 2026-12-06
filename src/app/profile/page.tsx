@@ -32,7 +32,9 @@ function ProfileForm() {
     setForm({
       fullName: user.fullName,
       phone: user.phone ?? "",
-      cpf: user.cpf ?? "",
+      // CPF é write-only: o backend só devolve a versão mascarada (LGPD), então o campo
+      // começa vazio e só é enviado se o usuário digitar um CPF novo (ver dica no campo).
+      cpf: "",
       zipCode: user.address.zipCode ?? "",
       street: user.address.street ?? "",
       number: user.address.number ?? "",
@@ -53,7 +55,8 @@ function ProfileForm() {
       await usersApi.updateMe({
         fullName: form.fullName,
         phone: form.phone || null,
-        cpf: form.cpf || null,
+        // Write-only: só envia CPF se o usuário digitou um novo; omitido = mantém o atual.
+        ...(form.cpf.trim() ? { cpf: form.cpf.trim() } : {}),
         address: {
           zipCode: form.zipCode || null,
           street: form.street || null,
@@ -79,7 +82,17 @@ function ProfileForm() {
         <Input label="Nome completo" required value={form.fullName} onChange={(e) => set("fullName", e.target.value)} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input label="Telefone" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-          <Input label="CPF" value={form.cpf} onChange={(e) => set("cpf", e.target.value)} hint="Somente números ou com máscara." />
+          <Input
+            label="CPF"
+            value={form.cpf}
+            onChange={(e) => set("cpf", e.target.value)}
+            placeholder={user?.cpf ?? "Não informado"}
+            hint={
+              user?.cpf
+                ? `Cadastrado: ${user.cpf}. Preencha apenas para alterar.`
+                : "Somente números ou com máscara."
+            }
+          />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input label="CEP" value={form.zipCode} onChange={(e) => set("zipCode", e.target.value)} />

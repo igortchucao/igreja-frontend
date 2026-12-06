@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { authApi, usersApi } from "@/lib/api/endpoints";
 import { tokenStore } from "@/lib/api/tokenStore";
-import { permissionsFromToken } from "./jwt";
 import type { AuthResponse, UserDto } from "@/lib/api/types";
 
 type Status = "loading" | "authenticated" | "unauthenticated";
@@ -27,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
 
   const applySession = useCallback((auth: AuthResponse) => {
-    tokenStore.set(auth.accessToken, auth.refreshToken);
+    tokenStore.set(auth.accessToken);
     setUser(auth.user);
     setPermissions(auth.permissions);
     setStatus("authenticated");
@@ -40,28 +39,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus("unauthenticated");
   }, []);
 
-  // Hidratação no carregamento: se há token, busca o perfil e extrai permissões do JWT.
-  // O setState síncrono aqui é intencional e SSR-safe (partimos de "loading" e resolvemos no cliente).
-  /* eslint-disable react-hooks/set-state-in-effect */
+  // Hidratação no carregamento (A3): o access token não persiste, então tentamos renovar a
+  // sessão pelo cookie HttpOnly (/auth/refresh). Sucesso = sessão completa (access + user +
+  // permissões) sem round-trip extra; falha = não autenticado.
   useEffect(() => {
-    const token = tokenStore.getAccessToken();
-    if (!token) {
-      setStatus("unauthenticated");
-      return;
-    }
-    setPermissions(permissionsFromToken(token));
-    usersApi
-      .me()
-      .then((me) => {
-        setUser(me);
-        // Reextrai permissões (o token pode ter sido renovado pelo client durante o /me).
-        const fresh = tokenStore.getAccessToken();
-        if (fresh) setPermissions(permissionsFromToken(fresh));
-        setStatus("authenticated");
-      })
-      .catch(() => clearSession());
-  }, [clearSession]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+    authApi
+      .refresh()
+      .then((session) => applySession(session))
+      .catch(() => setStatus("unauthenticated"));
+  }, [applySession]);
 
   const login = useCallback(
     async (email: string, password: string) => applySession(await authApi.login(email, password)),
@@ -75,13 +61,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    const refreshToken = tokenStore.getRefreshToken();
-    if (refreshToken) {
-      try {
-        await authApi.logout(refreshToken);
-      } catch {
-        /* logout best-effort */
-      }
+    try {
+      // O backend revoga o refresh e limpa o cookie HttpOnly.
+      await authApi.logout();
+    } catch {
+      /* logout best-effort */
     }
     clearSession();
   }, [clearSession]);
